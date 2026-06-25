@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}Aegis FaceID - My Profile{% endblock %}
+
+{% block page_title %}My Portal Page{% endblock %}
+{% block page_subtitle %}Personal credentials and biometric logging.{% endblock %}
+
+{% block content %}
+  <div class="widget-card glass glow-hover profile-card">
+    <img src="{{ session.get('user_avatar', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop') }}" class="profile-avatar" alt="User Avatar">
+    
+    <div class="profile-card-name">{{ session.get('user_name', 'Student User') }}</div>
+    <div class="profile-card-role">{{ session.get('user_role', 'Student Access') }}</div>
+    
+    <div class="profile-details-grid">
+      <div class="profile-detail-item">
+        <div class="profile-detail-label">User ID</div>
+        <div class="profile-detail-value">{{ session.get('user_id', '---') }}</div>
+      </div>
+      <div class="profile-detail-item">
+        <div class="profile-detail-label">Email</div>
+        <div class="profile-detail-value">{{ session.get('user_email', '---') }}</div>
+      </div>
+      <div class="profile-detail-item">
+        <div class="profile-detail-label">Department</div>
+        <div class="profile-detail-value">{{ session.get('user_dept', '---') }}</div>
+      </div>
+      <div class="profile-detail-item">
+        <div class="profile-detail-label">Account Status</div>
+        <div class="profile-detail-value" style="color: var(--color-success);">ACTIVE</div>
+      </div>
+    </div>
+
+    <!-- Attendance Status Badge Box -->
+    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 25px; margin-top: 15px;">
+      <h4 style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; text-align: center;">
+        Today's Attendance Status
+      </h4>
+      
+      {% if log_entry %}
+        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); padding: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <i class="bx bxs-check-shield" style="font-size: 2.2rem; color: var(--color-success);"></i>
+          <div style="text-align: left;">
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--color-success);">MARKED PRESENT</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+              Logged at {{ log_entry.time }} via {{ log_entry.mode }}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); padding: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <i class="bx bxs-error-circle" style="font-size: 2.2rem; color: var(--color-danger);"></i>
+          <div style="text-align: left;">
+            <div style="font-size: 0.95rem; font-weight: 700; color: var(--color-danger);">ABSENT / NOT LOGGED</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+              Please check in at the biometric portal gate.
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+{% endblock %}

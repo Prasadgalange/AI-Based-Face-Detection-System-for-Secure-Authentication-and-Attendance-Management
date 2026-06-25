@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis FaceID - Biometric Portal</title>
+  <!-- Boxicons for Modern Web Icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
+
+  <div class="login-card-wrapper glass glow-hover" style="max-width: 450px; text-align: center; padding: 35px; width: 100%; margin: 20px;">
+    <div class="login-card-header" style="margin-bottom: 25px;">
+      <h2 style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <i class="bx bx-shield-quarter" style="color: var(--accent-cyan);"></i> Biometric Portal
+      </h2>
+      <p>Align your face with the camera to log in biometrically</p>
+    </div>
+
+    <form id="auth_form" action="{{ url_for('login_verify') }}" method="POST">
+      <div class="form-group" style="margin-bottom: 25px;">
+        <div id="camera_container" style="border: 2px dashed var(--primary); padding: 15px; border-radius: 12px; text-align: center; background: rgba(99, 102, 241, 0.02); position: relative;">
+          <video id="webcam" autoplay playsinline style="width: 100%; border-radius: 8px; transform: scaleX(-1); background: #000; max-height: 280px; display: block; margin: 0 auto;"></video>
+          <canvas id="canvas" style="display: none;"></canvas>
+          <input type="hidden" name="photo_data" id="photo_data" required>
+          <span id="camera_status" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 15px;">
+            Initializing camera stream... Please allow permissions.
+          </span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 15px; flex-direction: column;">
+        <button type="submit" id="verify_btn" class="btn btn-primary" style="width: 100%; height: 48px; font-size: 0.95rem;">
+          Verify Identity <i class="bx bx-right-arrow-alt"></i>
+        </button>
+        <a href="{{ url_for('login_credentials') }}" class="btn btn-secondary" style="width: 100%; height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.95rem;">
+          <i class="bx bx-left-arrow-alt"></i> Back to Traditional Login
+        </a>
+      </div>
+    </form>
+
+    <script>
+      const video = document.getElementById('webcam');
+      const canvas = document.getElementById('canvas');
+      const photoDataInput = document.getElementById('photo_data');
+      const cameraStatus = document.getElementById('camera_status');
+      const authForm = document.getElementById('auth_form');
+
+      // Request camera access
+      navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+        .then(stream => {
+          video.srcObject = stream;
+          cameraStatus.textContent = "Camera active. Ready for biometric scan.";
+          cameraStatus.style.color = "var(--color-success)";
+        })
+        .catch(err => {
+          console.error("Camera access error:", err);
+          cameraStatus.textContent = "Camera access denied or unavailable. Please check permissions.";
+          cameraStatus.style.color = "var(--color-danger)";
+        });
+
+      authForm.addEventListener('submit', function(e) {
+        if (!video.srcObject || video.readyState !== 4) {
+          alert("Camera is not active or not ready yet. Please allow camera access and try again.");
+          e.preventDefault();
+          return;
+        }
+        
+        // Capture frame
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Encode image to JPEG
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        photoDataInput.value = dataUrl;
+      });
+    </script>
+  </div>
+
+</body>
+</html>

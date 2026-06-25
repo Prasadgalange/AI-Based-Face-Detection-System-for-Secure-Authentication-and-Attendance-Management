@@ -1,0 +1,9 @@
+[2026-06-17 17:35:57] REGISTERED: Peter Parker (ID: U305) | Dept: PR Group | Role: Student Access
+[2026-06-17 17:37:42] REGISTERED: abc (ID: U428) | Dept: a | Role: Teacher Access
+[2026-06-17 17:40:19] DELETED: Peter Parker (ID: U305) | Dept: PR Group | Role: Student Access
+[2026-06-17 18:00:17] REGISTERED: Peter Parker (ID: U658) | Dept: PR Group | Role: Student Access
+[2026-06-17 18:00:41] DELETED: Peter Parker (ID: U658) | Dept: PR Group | Role: Student Access
+[2026-06-18 09:10:10] REGISTERED: xyz (ID: U250) | Dept: abc | Role: Student Access
+[2026-06-18 09:11:03] DELETED: abc (ID: U428) | Dept: a | Role: Teacher Access
+[2026-06-18 09:26:41] REGISTERED: abc (ID: U661) | Dept: abc | Role: Teacher Access
+[2026-06-18 09:26:46] DELETED: xyz (ID: U250) | Dept: abc | Role: Student Access

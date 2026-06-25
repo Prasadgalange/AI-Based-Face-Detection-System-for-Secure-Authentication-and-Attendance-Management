@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis FaceID - Secure Login</title>
+  <!-- Boxicons for Modern Web Icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="login-container">
+    
+    <!-- Split Left Side - Cyber Scan Illustration -->
+    <div class="login-split-left">
+      <div class="login-logo">
+        <i class="bx bx-scan"></i>
+        <span>AEGIS <span style="color: var(--accent-cyan);">FACEID</span></span>
+      </div>
+
+      <div class="login-illustration-container">
+        <div class="scan-visualizer glass">
+          <!-- Animated Scan Laser / Target Box / Corner Guides -->
+          <div class="scan-laser"></div>
+          <div class="scan-target-box"></div>
+          <div class="scan-corner scan-corner-tl"></div>
+          <div class="scan-corner scan-corner-tr"></div>
+          <div class="scan-corner scan-corner-bl"></div>
+          <div class="scan-corner scan-corner-br"></div>
+        </div>
+
+        <div style="text-align: center; max-width: 320px; line-height: 1.5;">
+          <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">Facial Identity Check-in</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Secure biometric authentication utilizing convolutional networks to match coordinates instantly.</p>
+        </div>
+      </div>
+
+      <div style="font-size: 0.75rem; color: var(--text-muted);">
+        v3.0.0 (Zero-JS Photo Build)
+      </div>
+    </div>
+
+    <!-- Split Right Side - Authentication Cards -->
+    <div class="login-split-right">
+      <div class="login-card-wrapper glass glow-hover">
+        <div class="login-card-header">
+          <h2>Admin Access Gate</h2>
+          <p>Login with administrator credentials.</p>
+        </div>
+
+        <!-- Auth Status Alerts -->
+        {% if error %}
+          <div class="auth-status-panel error">
+            <i class="bx bx-shield-x"></i>
+            <span>{{ error }}</span>
+          </div>
+        {% else %}
+          <div class="auth-status-panel info">
+            <i class="bx bx-shield-quarter"></i>
+            <span>Admin Authorization Port</span>
+          </div>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+          <div class="form-group">
+            <label class="form-label">Admin Username</label>
+            <div class="input-container">
+              <input type="text" name="username" class="form-input" placeholder="admin" required value="admin">
+              <i class="bx bx-user"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Admin Password</label>
+            <div class="input-container">
+              <input type="password" name="password" class="form-input" placeholder="••••••••••••" required value="admin@123">
+              <i class="bx bx-lock-alt"></i>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <label class="remember-me">
+              <input type="checkbox" checked> Remember me
+            </label>
+            <a href="#" class="forgot-password" onclick="alert('Use credentials admin / admin@123 to log in.')">Forgot Password?</a>
+          </div>
+
+          <div class="action-buttons-group">
+            <a href="{{ url_for('index') }}" class="btn btn-primary" style="height: 48px; width: 100%;">
+              <i class="bx bx-face"></i> Back to Biometric Scan Portal
+            </a>
+            
+            <div class="login-options-divider">Or Administrator Login</div>
+
+            <button type="submit" class="btn btn-secondary" style="height: 48px; width: 100%;">
+              <i class="bx bx-log-in-circle"></i> Log in as Administrator
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

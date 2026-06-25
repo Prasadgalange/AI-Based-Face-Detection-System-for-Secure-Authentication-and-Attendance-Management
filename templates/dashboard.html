@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+
+{% block title %}Aegis FaceID - Admin Dashboard{% endblock %}
+
+{% block page_title %}Admin Control Panel{% endblock %}
+{% block page_subtitle %}System telemetry, registers directory, and biometric logs overview.{% endblock %}
+
+{% block content %}
+  <!-- Stats Summary Row -->
+  <div class="stats-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 35px;">
+    
+    <div class="stat-card glass glow-hover" style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h4 style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 6px;">Total Registered</h4>
+        <div style="font-size: 1.8rem; font-weight: 700;">{{ stats.registered }}</div>
+      </div>
+      <i class="bx bx-group" style="font-size: 2.2rem; color: var(--primary);"></i>
+    </div>
+
+    <div class="stat-card glass glow-hover" style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h4 style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 6px;">Present Today</h4>
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--color-success);">{{ stats.present }}</div>
+      </div>
+      <i class="bx bx-user-check" style="font-size: 2.2rem; color: var(--color-success);"></i>
+    </div>
+
+    <div class="stat-card glass glow-hover" style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h4 style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 6px;">Absent Today</h4>
+        <div style="font-size: 1.8rem; font-weight: 700; color: var(--color-danger);">{{ stats.absent }}</div>
+      </div>
+      <i class="bx bx-user-x" style="font-size: 2.2rem; color: var(--color-danger);"></i>
+    </div>
+
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr; gap: 30px; margin-bottom: 30px;">
+    
+    <!-- User Directory -->
+    <div class="widget-card glass table-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px;">
+        <h3 style="font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="bx bx-group" style="color: var(--accent-cyan);"></i> Registered User Directory
+        </h3>
+        <a href="{{ url_for('registration') }}" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+          <i class="bx bx-plus"></i> Add New User
+        </a>
+      </div>
+
+      <div class="logs-table-container">
+        {% if users %}
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Profile</th>
+                <th>Email Address</th>
+                <th>Department</th>
+                <th>Access Level</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <img src="{{ u.avatar }}" alt="avatar">
+                      <div style="font-weight: 600;">{{ u.name }} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">({{ u.id }})</span></div>
+                    </div>
+                  </td>
+                  <td>{{ u.email }}</td>
+                  <td>{{ u.dept }}</td>
+                  <td>
+                    <span style="font-size: 0.8rem; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); padding: 2px 8px; border-radius: 4px; font-weight: 500;">
+                      {{ u.role }}
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <a href="{{ url_for('delete_user', user_id=u.id) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem; border-color: rgba(239,68,68,0.2); color: var(--color-danger);" onclick="return confirm('Are you sure you want to delete this user profile?')">
+                      Remove
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div style="text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem;">
+            No users registered in the database yet. Click "Add New User" to enroll someone.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Attendance Roster Logs -->
+    <div class="widget-card glass table-card">
+      <div style="margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px;">
+        <h3 style="font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+          <i class="bx bx-receipt" style="color: var(--accent-cyan);"></i> Today's Attendance Sheet
+        </h3>
+      </div>
+
+      <div class="logs-table-container">
+        {% if logs %}
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Check-in Time</th>
+                <th>Verification Mode</th>
+                <th>Status</th>
+                <th>Match Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for l in logs %}
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <img src="{{ l.avatar }}" alt="avatar">
+                      <div style="font-weight: 600;">{{ l.name }} <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 400;">({{ l.id }})</span></div>
+                    </div>
+                  </td>
+                  <td>{{ l.time }}</td>
+                  <td>{{ l.mode }}</td>
+                  <td>
+                    <span class="status-badge {% if l.status == 'PRESENT' %}present{% else %}absent{% endif %}">
+                      {{ l.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <span style="font-family: monospace; font-weight: 700; color: var(--accent-cyan);">{{ l.confidence }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div style="text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem;">
+            No attendance activity recorded for today.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+{% endblock %}

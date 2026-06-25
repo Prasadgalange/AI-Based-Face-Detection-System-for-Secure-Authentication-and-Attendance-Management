@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}Aegis FaceID - Register Face{% endblock %}
+
+{% block page_title %}Face Registration{% endblock %}
+{% block page_subtitle %}Enroll new users and configure facial vectors in the database.{% endblock %}
+
+{% block content %}
+  <div class="widget-card glass glow-hover wizard-container" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+    
+    <div class="wizard-panel">
+      <div class="wizard-panel-title" style="font-size: 1.25rem; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; margin-bottom: 30px;">
+        Biometric Capturing & Profile Registration
+      </div>
+      
+      {% if error %}
+        <div class="auth-status-panel error" style="margin-bottom: 25px;">
+          <i class="bx bx-shield-x"></i>
+          <span>{{ error }}</span>
+        </div>
+      {% endif %}
+
+      <form action="{{ url_for('save_registration') }}" method="POST" enctype="multipart/form-data">
+        <div class="wizard-form-grid" style="margin-bottom: 30px;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <div class="input-container">
+              <input type="text" name="name" class="form-input" placeholder="e.g. Sarah Connor" required style="padding-left: 18px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-container">
+              <input type="email" name="email" class="form-input" placeholder="sconnor@resistance.net" required style="padding-left: 18px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department / Group</label>
+            <div class="input-container">
+              <input type="text" name="dept" class="form-input" placeholder="Operations / Engineering" required style="padding-left: 18px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Access Level</label>
+            <div class="filter-select-wrapper" style="width:100%;">
+              <select name="role" class="filter-select" style="width:100%; height:50px;">
+                <option value="Student Access">Student Access</option>
+                <option value="Teacher Access">Teacher Access</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group grid-col-span-2" style="margin-top: 10px;">
+            <label class="form-label" style="font-size: 1rem; color: var(--accent-cyan);"><i class="bx bx-face"></i> Live Biometric Capture</label>
+            <div id="camera_container" style="border: 2px dashed var(--primary); padding: 15px; border-radius: 12px; text-align: center; background: rgba(99, 102, 241, 0.02); position: relative; margin-top: 10px;">
+              <video id="webcam" autoplay playsinline style="width: 100%; max-width: 480px; border-radius: 8px; transform: scaleX(-1); background: #000; margin: 0 auto; display: block;"></video>
+              <canvas id="canvas" style="display: none;"></canvas>
+              <input type="hidden" name="photo_data" id="photo_data" required>
+              <div id="camera_status" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+                Initializing webcam stream... Please allow camera permissions.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-footer-buttons" style="display:flex; justify-content:space-between; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"><i class="bx bx-chevron-left"></i> Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            Capture & Register Face <i class="bx bx-check-double"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const photoDataInput = document.getElementById('photo_data');
+    const cameraStatus = document.getElementById('camera_status');
+    const regForm = document.querySelector('form');
+
+    navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+      .then(stream => {
+        video.srcObject = stream;
+        cameraStatus.textContent = "Webcam ready. Press 'Capture & Register Face' to capture face and enroll.";
+        cameraStatus.style.color = "var(--color-success)";
+      })
+      .catch(err => {
+        console.error("Camera access error:", err);
+        cameraStatus.textContent = "Error: Camera access denied or unavailable. Please check permissions.";
+        cameraStatus.style.color = "var(--color-danger)";
+      });
+
+    regForm.addEventListener('submit', function(e) {
+      if (!video.srcObject || video.readyState !== 4) {
+        alert("Webcam is not ready. Please enable camera permission first.");
+        e.preventDefault();
+        return;
+      }
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      photoDataInput.value = dataUrl;
+    });
+  </script>
+{% endblock %}
